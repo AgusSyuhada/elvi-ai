@@ -25,7 +25,11 @@ app.use('/api/ingest', ingestRouter);
 app.use('/api/sync-website', syncRouter);
 app.use('/api/upload-document', uploadRouter);
 
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server is running on http://localhost:${PORT}`);
-});
+// Start server (only if not running on Vercel)
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server is running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;

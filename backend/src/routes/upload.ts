@@ -7,14 +7,13 @@ import { generateEmbedding } from '../services/gemini';
 import { parseDocument } from '../services/document-parser';
 import { requireAdmin } from '../middleware/auth';
 
+import os from 'os';
+
 const router = Router();
 router.use(requireAdmin);
 
 // Configure multer for file upload
-const uploadsDir = path.join(__dirname, '../../uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
+const uploadsDir = os.tmpdir();
 
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
