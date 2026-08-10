@@ -65,4 +65,15 @@ export class SupabaseDocumentRepository implements IDocumentRepository {
     if (error) throw error;
     return data as Document[];
   }
+
+  async fetchDocumentChunksBySource(source: string): Promise<Document[]> {
+    const { data, error } = await supabase
+      .from('educational_documents')
+      .select('*')
+      .eq('metadata->>source', source)
+      .order('metadata->>chunk_index', { ascending: true } as any);
+
+    if (error) throw error;
+    return data as Document[];
+  }
 }

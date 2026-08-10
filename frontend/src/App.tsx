@@ -1,7 +1,12 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import Chat from './presentation/pages/chat';
-import Admin from './presentation/pages/admin';
+import AdminLayout from './presentation/pages/admin';
+import AdminDashboard from './presentation/pages/admin/AdminDashboard';
+import UserManagement from './presentation/pages/admin/UserManagement';
+import TendikSiswaManagement from './presentation/pages/admin/TendikSiswaManagement';
+import UploadDocumentPage from './presentation/pages/admin/UploadDocumentPage';
+import SyncWebsitePage from './presentation/pages/admin/SyncWebsitePage';
 import LandingPage from './presentation/pages/LandingPage';
 import Layout from './presentation/components/ui/Layout';
 import NotFound from './presentation/pages/NotFound';
@@ -50,7 +55,14 @@ function App() {
           
           <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
             <Route index element={<Chat />} />
-            <Route path="admin" element={<ProtectedRoute requireAdmin><Admin /></ProtectedRoute>} />
+          </Route>
+          
+          <Route path="/admin" element={<ProtectedRoute requireAdmin><AdminLayout /></ProtectedRoute>}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="users" element={<UserManagement />} />
+            <Route path="tendik-siswa" element={<TendikSiswaManagement />} />
+            <Route path="upload" element={<UploadDocumentPage />} />
+            <Route path="sync" element={<SyncWebsitePage />} />
           </Route>
           
           {/* Catch all route for 404 Not Found */}

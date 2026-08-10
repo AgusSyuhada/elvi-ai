@@ -4,4 +4,5 @@ export interface SyncResult {
   title?: string;
   chunks_processed?: number;
   error?: string;
+  reason?: string;
 }

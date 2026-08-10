@@ -11,6 +11,7 @@ export function createDocumentRouter(documentController: DocumentController): Ro
   uploadRouter.use(requireAdmin);
   uploadRouter.post('/', uploadMiddleware.single('file'), documentController.upload.bind(documentController));
   uploadRouter.get('/list', documentController.list.bind(documentController));
+  uploadRouter.get('/:filename/preview', documentController.preview.bind(documentController));
   uploadRouter.delete('/:filename', documentController.delete.bind(documentController));
 
   // /api/ingest

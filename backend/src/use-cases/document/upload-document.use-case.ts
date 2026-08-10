@@ -15,7 +15,7 @@ export class UploadDocumentUseCase {
 
   private sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-  async execute(filePath: string, originalName: string, mimetype: string, size: number): Promise<any> {
+  async execute(filePath: string, originalName: string, mimetype: string, size: number, category: string = 'umum'): Promise<any> {
     try {
       console.log(`Processing uploaded file: ${originalName} (${(size / 1024).toFixed(1)} KB)`);
 
@@ -69,7 +69,8 @@ export class UploadDocumentUseCase {
               storage_path: storagePath,
               chunk_index: i,
               total_chunks: parsed.chunks.length,
-              uploaded_at: new Date().toISOString()
+              uploaded_at: new Date().toISOString(),
+              category
             },
             embedding
           });
@@ -93,7 +94,8 @@ export class UploadDocumentUseCase {
                   storage_path: storagePath,
                   chunk_index: i,
                   total_chunks: parsed.chunks.length,
-                  uploaded_at: new Date().toISOString()
+                  uploaded_at: new Date().toISOString(),
+                  category
                 },
                 embedding
               });

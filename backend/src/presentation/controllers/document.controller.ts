@@ -3,13 +3,15 @@ import { UploadDocumentUseCase } from '../../use-cases/document/upload-document.
 import { ListDocumentsUseCase } from '../../use-cases/document/list-documents.use-case';
 import { DeleteDocumentUseCase } from '../../use-cases/document/delete-document.use-case';
 import { IngestTextUseCase } from '../../use-cases/document/ingest-text.use-case';
+import { PreviewDocumentUseCase } from '../../use-cases/document/preview-document.use-case';
 
 export class DocumentController {
   constructor(
     private uploadDocumentUseCase: UploadDocumentUseCase,
     private listDocumentsUseCase: ListDocumentsUseCase,
     private deleteDocumentUseCase: DeleteDocumentUseCase,
-    private ingestTextUseCase: IngestTextUseCase
+    private ingestTextUseCase: IngestTextUseCase,
+    private previewDocumentUseCase: PreviewDocumentUseCase
   ) {}
 
   async upload(req: Request, res: Response): Promise<any> {
@@ -20,11 +22,14 @@ export class DocumentController {
     }
 
     try {
+      const category = req.body.category || 'umum';
+      
       const details = await this.uploadDocumentUseCase.execute(
         uploadedFile.path,
         uploadedFile.originalname,
         uploadedFile.mimetype,
-        uploadedFile.size
+        uploadedFile.size,
+        category
       );
 
       return res.status(201).json({
@@ -74,6 +79,17 @@ export class DocumentController {
     } catch (error: any) {
       console.error('Ingest error:', error);
       return res.status(500).json({ error: 'Internal server error', details: error.message });
+    }
+  }
+
+  async preview(req: Request, res: Response): Promise<any> {
+    try {
+      const filename = decodeURIComponent(req.params.filename as string);
+      const text = await this.previewDocumentUseCase.execute(filename);
+      return res.json({ text });
+    } catch (error: any) {
+      console.error('Preview document error:', error);
+      return res.status(500).json({ error: 'Gagal mengambil preview dokumen', details: error.message });
     }
   }
 }

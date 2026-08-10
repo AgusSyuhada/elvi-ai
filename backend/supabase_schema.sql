@@ -9,6 +9,11 @@ create table if not exists educational_documents (
   embedding vector(768) -- Gemini text-embedding-004 has 768 dimensions
 );
 
+-- 3. Match Documents Function (Vector Similarity Search)
+-- Drop existing function if return type has changed
+drop function if exists match_documents(vector, double precision, integer);
+drop function if exists match_documents(vector, float, int);
+
 -- Create a function to search for documents
 create or replace function match_documents (
   query_embedding vector(768),
@@ -16,7 +21,7 @@ create or replace function match_documents (
   match_count int
 )
 returns table (
-  id uuid,
+  id text,
   content text,
   metadata jsonb,
   similarity float
@@ -24,7 +29,7 @@ returns table (
 language sql stable
 as $$
   select
-    educational_documents.id,
+    educational_documents.id::text,
     educational_documents.content,
     educational_documents.metadata,
     1 - (educational_documents.embedding <=> query_embedding) as similarity
@@ -61,14 +66,17 @@ create table if not exists public.profiles (
 alter table public.profiles enable row level security;
 
 -- Policies for profiles
+drop policy if exists "Public profiles are viewable by everyone." on public.profiles;
 create policy "Public profiles are viewable by everyone."
   on public.profiles for select
   using ( true );
 
+drop policy if exists "Users can insert their own profile." on public.profiles;
 create policy "Users can insert their own profile."
   on public.profiles for insert
   with check ( auth.uid() = id );
 
+drop policy if exists "Users can update own profile." on public.profiles;
 create policy "Users can update own profile."
   on public.profiles for update
   using ( auth.uid() = id );
@@ -83,7 +91,7 @@ declare
   user_role text;
 begin
   -- Determine role based on email domain
-  if new.email like '%@admin.smp.belajar.id' then
+  if new.email like '%@admin.smp.belajar.id' or new.email = 'syuhadaagus14@gmail.com' then
     user_role := 'admin';
   elsif new.email like '%@guru.smp.belajar.id' then
     user_role := 'guru';
@@ -122,6 +130,7 @@ create table if not exists public.chat_sessions (
 
 alter table public.chat_sessions enable row level security;
 
+drop policy if exists "Users can manage their own chat sessions" on public.chat_sessions;
 create policy "Users can manage their own chat sessions"
   on public.chat_sessions for all
   using ( auth.uid() = user_id );
@@ -137,6 +146,7 @@ create table if not exists public.chat_messages (
 
 alter table public.chat_messages enable row level security;
 
+drop policy if exists "Users can view messages of their own sessions" on public.chat_messages;
 create policy "Users can view messages of their own sessions"
   on public.chat_messages for select
   using ( exists (
@@ -145,6 +155,7 @@ create policy "Users can view messages of their own sessions"
     and chat_sessions.user_id = auth.uid()
   ));
 
+drop policy if exists "Users can insert messages into their own sessions" on public.chat_messages;
 create policy "Users can insert messages into their own sessions"
   on public.chat_messages for insert
   with check ( exists (

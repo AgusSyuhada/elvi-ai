@@ -6,4 +6,5 @@ export interface IDocumentRepository {
   matchDocuments(queryEmbedding: number[], matchThreshold: number, matchCount: number): Promise<any[]>;
   deleteDocumentsBySource(source: string): Promise<void>;
   listDocumentsBySourcePrefix(prefix: string): Promise<Document[]>;
+  fetchDocumentChunksBySource(source: string): Promise<Document[]>;
 }

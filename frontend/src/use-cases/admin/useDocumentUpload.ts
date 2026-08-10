@@ -26,7 +26,7 @@ export function useDocumentUpload(onSuccess: () => void) {
     setUploadResult(null);
   };
 
-  const uploadFile = async () => {
+  const uploadFile = async (category: string = 'umum') => {
     if (!selectedFile || isUploading) return;
 
     setIsUploading(true);
@@ -35,7 +35,7 @@ export function useDocumentUpload(onSuccess: () => void) {
     setUploadProgress('Mengekstrak teks dan membuat embedding...');
 
     try {
-      const data = await uploadDocumentAPI(selectedFile);
+      const data = await uploadDocumentAPI(selectedFile, category);
       setUploadResult(data);
       setSelectedFile(null);
       setUploadProgress('');
