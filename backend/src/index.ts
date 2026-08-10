@@ -1,10 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import chatRouter from './routes/chat';
-import ingestRouter from './routes/ingest';
-import syncRouter from './routes/sync';
-import uploadRouter from './routes/upload';
+import { setupRoutes } from './presentation/routes';
 
 dotenv.config();
 
@@ -20,10 +17,7 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', message: 'Elvi-ai Backend is running' });
 });
 
-app.use('/api/chat', chatRouter);
-app.use('/api/ingest', ingestRouter);
-app.use('/api/sync-website', syncRouter);
-app.use('/api/upload-document', uploadRouter);
+app.use('/api', setupRoutes());
 
 // Start server (only if not running on Vercel)
 if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
