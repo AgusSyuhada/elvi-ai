@@ -17,16 +17,20 @@ import { ListWebsitesUseCase } from '../../use-cases/sync/list-websites.use-case
 import { DeleteWebsiteUseCase } from '../../use-cases/sync/delete-website.use-case';
 import { ListUsersUseCase } from '../../use-cases/user/list-users.use-case';
 import { UpdateUserRoleUseCase } from '../../use-cases/user/update-user-role.use-case';
+import { DeleteUserUseCase } from '../../use-cases/user/delete-user.use-case';
+import { DashboardStatsUseCase } from '../../use-cases/stats/dashboard-stats.use-case';
 
 import { ChatController } from '../controllers/chat.controller';
 import { DocumentController } from '../controllers/document.controller';
 import { SyncController } from '../controllers/sync.controller';
 import { UserController } from '../controllers/user.controller';
+import { StatsController } from '../controllers/stats.controller';
 
 import { createChatRouter } from './chat.routes';
 import { createDocumentRouter } from './document.routes';
 import { createSyncRouter } from './sync.routes';
 import { createUserRouter } from './user.routes';
+import { createStatsRouter } from './stats.routes';
 
 export function setupRoutes(): Router {
   const router = Router();
@@ -51,18 +55,22 @@ export function setupRoutes(): Router {
   const deleteWebsiteUseCase = new DeleteWebsiteUseCase(documentRepository);
   const listUsersUseCase = new ListUsersUseCase(userRepository);
   const updateUserRoleUseCase = new UpdateUserRoleUseCase(userRepository);
+  const deleteUserUseCase = new DeleteUserUseCase(userRepository);
+  const dashboardStatsUseCase = new DashboardStatsUseCase(userRepository, documentRepository);
 
   // Instantiate Controllers (Presentation)
   const chatController = new ChatController(chatUseCase);
   const documentController = new DocumentController(uploadUseCase, listUseCase, deleteUseCase, ingestUseCase, previewUseCase);
   const syncController = new SyncController(syncUseCase, listWebsitesUseCase, deleteWebsiteUseCase);
-  const userController = new UserController(listUsersUseCase, updateUserRoleUseCase);
+  const userController = new UserController(listUsersUseCase, updateUserRoleUseCase, deleteUserUseCase);
+  const statsController = new StatsController(dashboardStatsUseCase);
 
   // Create Routers
   const chatRouter = createChatRouter(chatController);
   const { uploadRouter, ingestRouter } = createDocumentRouter(documentController) as any;
   const syncRouter = createSyncRouter(syncController);
   const userRouter = createUserRouter(userController);
+  const statsRouter = createStatsRouter(statsController);
 
   // Mount Routes
   router.use('/chat', chatRouter);
@@ -70,6 +78,7 @@ export function setupRoutes(): Router {
   router.use('/ingest', ingestRouter);
   router.use('/sync-website', syncRouter);
   router.use('/users', userRouter);
+  router.use('/stats', statsRouter);
 
   return router;
 }

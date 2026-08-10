@@ -9,6 +9,7 @@ export function createUserRouter(userController: UserController): Router {
   router.use(requireAdmin); // Protect all user routes for admin only
   router.get('/', userController.list.bind(userController));
   router.patch('/:id/role', userController.updateRole.bind(userController));
+  router.delete('/:id', userController.delete.bind(userController));
 
   return router;
 }

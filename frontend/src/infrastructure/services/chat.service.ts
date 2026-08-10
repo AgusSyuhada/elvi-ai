@@ -28,6 +28,16 @@ export const chatService = {
     if (error) throw error;
   },
 
+  async deleteSessions(sessionIds: string[]): Promise<void> {
+    const { error } = await supabase.from('chat_sessions').delete().in('id', sessionIds);
+    if (error) throw error;
+  },
+
+  async deleteAllSessions(userId: string): Promise<void> {
+    const { error } = await supabase.from('chat_sessions').delete().eq('user_id', userId);
+    if (error) throw error;
+  },
+
   async updateSessionTitle(sessionId: string, title: string): Promise<void> {
     const { error } = await supabase.from('chat_sessions').update({ title }).eq('id', sessionId);
     if (error) throw error;

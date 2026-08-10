@@ -1,9 +1,20 @@
 import { useState } from 'react';
 import { GraduationCap, Upload, File, X, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useDocumentUpload } from '../../../use-cases/admin/useDocumentUpload';
+import { useDocumentList } from '../../../use-cases/admin/useDocumentList';
+import DocumentList from './DocumentList';
+import BlockingOverlay from '../../components/ui/BlockingOverlay';
 
 export default function TendikSiswaManagement() {
   const [category, setCategory] = useState<'tendik' | 'siswa'>('siswa');
+
+  const {
+    uploadedDocs,
+    isLoadingDocs,
+    deletingFile,
+    fetchDocs,
+    deleteDoc
+  } = useDocumentList();
 
   const {
     selectedFile,
@@ -14,7 +25,7 @@ export default function TendikSiswaManagement() {
     handleFileSelect,
     uploadFile,
     clearSelection
-  } = useDocumentUpload(() => {});
+  } = useDocumentUpload(fetchDocs);
 
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return bytes + ' B';
@@ -23,16 +34,18 @@ export default function TendikSiswaManagement() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
-      <header className="h-[73px] px-6 bg-white border-b border-slate-200 flex items-center shrink-0">
-        <h1 className="text-xl font-bold text-slate-800 flex items-center gap-3">
-          <GraduationCap className="w-5 h-5 text-slate-500" />
+    <>
+      <BlockingOverlay isBlocking={isUploading} message={uploadProgress || 'Sedang memproses dokumen...'} />
+      <div className="flex flex-col h-full bg-white w-full">
+        <header className="h-[73px] px-4 md:px-6 bg-white border-b border-slate-200 flex items-center shrink-0">
+        <h1 className="text-lg font-bold text-slate-800 flex items-center gap-3 truncate">
+          <GraduationCap className="w-5 h-5 text-slate-500 hidden sm:block" />
           Manajemen Data Tendik & Siswa
         </h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-6">
-        <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 w-full">
+        <div className="w-full space-y-6">
           <p className="text-slate-600">
             Upload dokumen profil, pedoman, atau data khusus terkait Tendik dan Siswa.
           </p>
@@ -127,8 +140,17 @@ export default function TendikSiswaManagement() {
               </div>
             )}
           </div>
+          
+          <DocumentList
+            uploadedDocs={uploadedDocs}
+            isLoadingDocs={isLoadingDocs}
+            deletingFile={deletingFile}
+            fetchDocs={fetchDocs}
+            deleteDoc={deleteDoc}
+          />
         </div>
       </div>
     </div>
+    </>
   );
 }

@@ -2,6 +2,7 @@ import { Upload, File, X, Loader2, CheckCircle2, AlertCircle } from 'lucide-reac
 import { useDocumentUpload } from '../../../use-cases/admin/useDocumentUpload';
 import { useDocumentList } from '../../../use-cases/admin/useDocumentList';
 import DocumentList from './DocumentList';
+import BlockingOverlay from '../../components/ui/BlockingOverlay';
 
 export default function UploadDocumentPage() {
   const {
@@ -10,7 +11,7 @@ export default function UploadDocumentPage() {
     deletingFile,
     fetchDocs,
     deleteDoc
-  } = useDocumentList();
+  } = useDocumentList('umum');
 
   const {
     selectedFile,
@@ -30,21 +31,23 @@ export default function UploadDocumentPage() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
-      <header className="h-[73px] px-6 bg-white border-b border-slate-200 flex items-center shrink-0">
-        <h1 className="text-xl font-bold text-slate-800 flex items-center gap-3">
-          <Upload className="w-5 h-5 text-slate-500" />
+    <>
+      <BlockingOverlay isBlocking={isUploading} message={uploadProgress || 'Sedang memproses dokumen...'} />
+      <div className="flex flex-col h-full bg-white w-full">
+        <header className="h-[73px] px-4 md:px-6 bg-white border-b border-slate-200 flex items-center shrink-0">
+        <h1 className="text-lg font-bold text-slate-800 flex items-center gap-3 truncate">
+          <Upload className="w-5 h-5 text-slate-500 hidden sm:block" />
           Upload Dokumen
         </h1>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-6">
-        <div className="max-w-4xl mx-auto space-y-6">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 w-full">
+        <div className="w-full space-y-6">
           <p className="text-slate-600">
             Unggah dokumen PDF, DOCX, TXT, CSV, atau MD untuk ditambahkan ke dalam basis pengetahuan AI.
           </p>
 
-          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm">
+          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm w-full">
             <div className="relative border-2 border-dashed border-slate-200 bg-slate-50 hover:bg-slate-100 transition-colors rounded-xl p-10 text-center">
               <input
                 type="file"
@@ -130,5 +133,6 @@ export default function UploadDocumentPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

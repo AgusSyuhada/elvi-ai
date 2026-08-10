@@ -11,8 +11,9 @@ export const uploadDocumentAPI = async (file: File, category: string = 'umum') =
   return response.data;
 };
 
-export const fetchUploadedDocsAPI = async () => {
-  const response = await apiClient.get('/upload-document/list');
+export const fetchUploadedDocsAPI = async (category?: string) => {
+  const url = category ? `/upload-document/list?category=${category}` : '/upload-document/list';
+  const response = await apiClient.get(url);
   return response.data;
 };
 

@@ -10,4 +10,6 @@ export interface UserProfile {
 export interface IUserRepository {
   listUsers(): Promise<UserProfile[]>;
   updateUserRole(userId: string, role: string): Promise<UserProfile>;
+  deleteUser(userId: string): Promise<void>;
+  countUsers(): Promise<number>;
 }

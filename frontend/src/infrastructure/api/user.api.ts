@@ -1,4 +1,4 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+const API_URL = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
 
 export const userApi = {
   async listUsers(token: string) {
@@ -29,6 +29,22 @@ export const userApi = {
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.error || 'Gagal memperbarui role pengguna');
+    }
+    
+    return response.json();
+  },
+
+  async deleteUser(id: string, token: string) {
+    const response = await fetch(`${API_URL}/users/${id}`, {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`
+      }
+    });
+    
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.error || 'Gagal menghapus pengguna');
     }
     
     return response.json();

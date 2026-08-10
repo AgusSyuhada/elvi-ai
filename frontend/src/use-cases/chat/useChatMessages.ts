@@ -1,10 +1,15 @@
 import { useState, useEffect } from 'react';
-import type { Message } from '../../core/types/chat';
+import type { ChatSession, Message } from '../../core/types/chat';
 import type { UserProfile } from '../../core/types/auth';
 import { chatService } from '../../infrastructure/services/chat.service';
 import { sendChatMessageAPI } from '../../infrastructure/api/chat.api';
 
-export function useChatMessages(activeSessionId: string | null, profile: UserProfile | null, onFirstMessageTitleUpdate?: (newTitle: string) => void) {
+export function useChatMessages(
+  activeSessionId: string | null, 
+  profile: UserProfile | null, 
+  onFirstMessageTitleUpdate?: (newTitle: string) => void,
+  upgradeTempSession?: (tempId: string, realSession: ChatSession) => void
+) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -18,7 +23,11 @@ export function useChatMessages(activeSessionId: string | null, profile: UserPro
           setMessages([]);
         }
       } else {
-        fetchMessages(activeSessionId);
+        if (activeSessionId.startsWith('temp_')) {
+          setMessages([]);
+        } else {
+          fetchMessages(activeSessionId);
+        }
       }
     } else {
       setMessages([]);
@@ -38,23 +47,43 @@ export function useChatMessages(activeSessionId: string | null, profile: UserPro
     if (!activeSessionId || !profile) return;
     setIsLoading(true);
 
+    let currentSessionId = activeSessionId;
+    const isTemp = currentSessionId.startsWith('temp_');
+
+    if (isTemp && profile.id !== 'guest') {
+      try {
+        const newSession = await chatService.createSession(profile.id);
+        if (upgradeTempSession) {
+          upgradeTempSession(currentSessionId, newSession);
+        }
+        currentSessionId = newSession.id;
+      } catch (err) {
+        console.error('Failed to create session:', err);
+        setIsLoading(false);
+        return;
+      }
+    }
+
     const newUserMsg: Message = { id: Date.now().toString(), role: 'user', text: userText };
     const newMessages = [...messages, newUserMsg];
     setMessages(newMessages);
 
     if (profile.id === 'guest') {
-      localStorage.setItem(`elvi_guest_msg_${activeSessionId}`, JSON.stringify(newMessages));
+      localStorage.setItem(`elvi_guest_msg_${currentSessionId}`, JSON.stringify(newMessages));
     } else {
-      await chatService.saveMessage(activeSessionId, 'user', userText);
+      await chatService.saveMessage(currentSessionId, 'user', userText);
     }
 
-    if (isFirstMessageInSession && onFirstMessageTitleUpdate) {
+    if ((isFirstMessageInSession || isTemp) && onFirstMessageTitleUpdate) {
       const newTitle = userText.slice(0, 30) + '...';
       onFirstMessageTitleUpdate(newTitle);
       if (profile.id !== 'guest') {
-        chatService.updateSessionTitle(activeSessionId, newTitle).catch(console.error);
+        chatService.updateSessionTitle(currentSessionId, newTitle).catch(console.error);
       } else {
-        localStorage.setItem('elvi_guest_sessions', JSON.stringify([{ id: activeSessionId, title: newTitle }]));
+        const existing = localStorage.getItem('elvi_guest_sessions');
+        const parsed = existing ? JSON.parse(existing) : [];
+        const updated = parsed.map((s: any) => s.id === currentSessionId ? { ...s, title: newTitle } : s);
+        localStorage.setItem('elvi_guest_sessions', JSON.stringify(updated));
       }
     }
 
@@ -73,9 +102,9 @@ export function useChatMessages(activeSessionId: string | null, profile: UserPro
       setMessages(updatedMessages);
 
       if (profile.id === 'guest') {
-        localStorage.setItem(`elvi_guest_msg_${activeSessionId}`, JSON.stringify(updatedMessages));
+        localStorage.setItem(`elvi_guest_msg_${currentSessionId}`, JSON.stringify(updatedMessages));
       } else {
-        await chatService.saveMessage(activeSessionId, 'ai', aiResponseText);
+        await chatService.saveMessage(currentSessionId, 'ai', aiResponseText);
       }
     } catch (error) {
       console.error('Chat error:', error);
@@ -84,9 +113,9 @@ export function useChatMessages(activeSessionId: string | null, profile: UserPro
       setMessages(updatedMessages);
       
       if (profile.id === 'guest') {
-        localStorage.setItem(`elvi_guest_msg_${activeSessionId}`, JSON.stringify(updatedMessages));
+        localStorage.setItem(`elvi_guest_msg_${currentSessionId}`, JSON.stringify(updatedMessages));
       } else {
-        await chatService.saveMessage(activeSessionId, 'ai', errorMsg.text);
+        await chatService.saveMessage(currentSessionId, 'ai', errorMsg.text);
       }
     } finally {
       setIsLoading(false);

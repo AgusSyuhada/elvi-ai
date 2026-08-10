@@ -43,6 +43,17 @@ export function useUserList() {
     }
   };
 
+  const deleteUser = async (userId: string) => {
+    if (!session?.access_token) return;
+    
+    try {
+      await userApi.deleteUser(userId, session.access_token);
+      await fetchUsers();
+    } catch (err: any) {
+      alert(err.message || 'Gagal menghapus pengguna');
+    }
+  };
+
   useEffect(() => {
     fetchUsers();
   }, [fetchUsers]);
@@ -52,6 +63,7 @@ export function useUserList() {
     isLoading,
     error,
     updateRole,
+    deleteUser,
     refreshUsers: fetchUsers
   };
 }

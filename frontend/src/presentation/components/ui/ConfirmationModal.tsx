@@ -1,4 +1,3 @@
-import React from 'react';
 import { AlertCircle, Trash2, LogOut } from 'lucide-react';
 
 interface ConfirmationModalProps {

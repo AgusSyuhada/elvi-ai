@@ -1,11 +1,13 @@
 import { Request, Response } from 'express';
 import { ListUsersUseCase } from '../../use-cases/user/list-users.use-case';
 import { UpdateUserRoleUseCase } from '../../use-cases/user/update-user-role.use-case';
+import { DeleteUserUseCase } from '../../use-cases/user/delete-user.use-case';
 
 export class UserController {
   constructor(
     private listUsersUseCase: ListUsersUseCase,
-    private updateUserRoleUseCase: UpdateUserRoleUseCase
+    private updateUserRoleUseCase: UpdateUserRoleUseCase,
+    private deleteUserUseCase: DeleteUserUseCase
   ) {}
 
   async list(req: Request, res: Response): Promise<any> {
@@ -32,6 +34,17 @@ export class UserController {
     } catch (error: any) {
       console.error('Update user role error:', error);
       return res.status(500).json({ error: 'Gagal memperbarui role pengguna', details: error.message });
+    }
+  }
+
+  async delete(req: Request, res: Response): Promise<any> {
+    try {
+      const id = req.params.id as string;
+      await this.deleteUserUseCase.execute(id);
+      return res.json({ message: 'Pengguna berhasil dihapus' });
+    } catch (error: any) {
+      console.error('Delete user error:', error);
+      return res.status(500).json({ error: 'Gagal menghapus pengguna', details: error.message });
     }
   }
 }

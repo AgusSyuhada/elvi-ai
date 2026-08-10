@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { FileText, RefreshCw, Loader2, Trash2, Eye, X } from 'lucide-react';
 import type { UploadedDoc } from '../../../core/types/document';
 import { previewDocumentAPI } from '../../../infrastructure/api/document.api';
+import Pagination from '../../components/ui/Pagination';
+import ConfirmationModal from '../../components/ui/ConfirmationModal';
 
 interface DocumentListProps {
   uploadedDocs: UploadedDoc[];
@@ -20,6 +22,15 @@ export default function DocumentList({
 }: DocumentListProps) {
   const [previewData, setPreviewData] = useState<{ filename: string; text: string } | null>(null);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const [docToDelete, setDocToDelete] = useState<string | null>(null);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 10;
+
+  const paginatedDocs = useMemo(() => {
+    const start = (currentPage - 1) * itemsPerPage;
+    return uploadedDocs.slice(start, start + itemsPerPage);
+  }, [uploadedDocs, currentPage]);
 
   const getFileIcon = (fileType: string) => {
     switch (fileType) {
@@ -77,44 +88,72 @@ export default function DocumentList({
               <p className="text-sm">Belum ada dokumen yang diupload</p>
             </div>
           ) : (
-            <div className="space-y-2">
-              {uploadedDocs.map((doc, i) => (
-                <div key={i} className="flex items-center gap-3 p-3 bg-slate-50/80 rounded-xl hover:bg-slate-100/80 transition-colors group">
-                  <span className="text-2xl">{getFileIcon(doc.file_type)}</span>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium text-slate-800 truncate">{doc.filename}</p>
-                    <p className="text-xs text-slate-400">
-                      {doc.chunks} chunks • {doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
-                    </p>
-                  </div>
-                  
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all">
-                    <button
-                      onClick={() => handlePreview(doc.filename)}
-                      disabled={isPreviewLoading}
-                      className="p-2 text-slate-400 hover:text-blue-500 hover:bg-blue-50 rounded-lg transition-all"
-                      title="Lihat Teks"
-                    >
-                      <Eye className="w-4 h-4" />
-                    </button>
-                    <button
-                      onClick={() => deleteDoc(doc.filename)}
-                      disabled={deletingFile === doc.filename}
-                      className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-all"
-                      title="Hapus dokumen"
-                    >
-                      {deletingFile === doc.filename ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-4 h-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-              ))}
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm text-slate-600">
+                <thead className="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
+                  <tr>
+                    <th className="px-6 py-4 w-16 text-center">No.</th>
+                    <th className="px-6 py-4">Dokumen</th>
+                    <th className="px-6 py-4">Chunks</th>
+                    <th className="px-6 py-4">Diunggah Pada</th>
+                    <th className="px-6 py-4 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {paginatedDocs.map((doc, index) => (
+                    <tr key={index} className="hover:bg-slate-50/50 transition-colors group">
+                      <td className="px-6 py-4 text-center font-medium text-slate-500">
+                        {(currentPage - 1) * itemsPerPage + index + 1}
+                      </td>
+                      <td className="px-6 py-4 flex items-center gap-3 min-w-0">
+                        <span className="text-2xl shrink-0">{getFileIcon(doc.file_type)}</span>
+                        <span className="font-medium text-slate-800 truncate">{doc.filename}</span>
+                      </td>
+                      <td className="px-6 py-4">{doc.chunks}</td>
+                      <td className="px-6 py-4 text-slate-500">
+                        {doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-'}
+                      </td>
+                      <td className="px-6 py-4 text-center">
+                        <div className="flex items-center justify-center gap-2 transition-all">
+                          <button
+                            onClick={() => handlePreview(doc.filename)}
+                            disabled={isPreviewLoading}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors border border-blue-200 disabled:opacity-50"
+                            title="Lihat Teks"
+                          >
+                            <Eye className="w-3.5 h-3.5" /> Teks
+                          </button>
+                          <button
+                            onClick={() => setDocToDelete(doc.filename)}
+                            disabled={deletingFile === doc.filename}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-colors border border-red-200 disabled:opacity-50"
+                            title="Hapus dokumen"
+                          >
+                            {deletingFile === doc.filename ? (
+                              <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Menghapus</>
+                            ) : (
+                              <><Trash2 className="w-3.5 h-3.5" /> Hapus</>
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </div>
+
+        {!isLoadingDocs && uploadedDocs.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={Math.ceil(uploadedDocs.length / itemsPerPage)}
+            totalItems={uploadedDocs.length}
+            itemsPerPage={itemsPerPage}
+            onPageChange={setCurrentPage}
+          />
+        )}
       </div>
 
       {/* Preview Modal */}
@@ -156,6 +195,21 @@ export default function DocumentList({
           </div>
         </div>
       )}
+      
+      {/* Delete Confirmation Modal */}
+      <ConfirmationModal
+        isOpen={docToDelete !== null}
+        title="Hapus Dokumen"
+        message={`Apakah Anda yakin ingin menghapus dokumen "${docToDelete}"? Tindakan ini tidak dapat dibatalkan.`}
+        confirmText="Ya, Hapus"
+        cancelText="Batal"
+        type="danger"
+        onConfirm={() => {
+          if (docToDelete) deleteDoc(docToDelete);
+          setDocToDelete(null);
+        }}
+        onCancel={() => setDocToDelete(null)}
+      />
     </>
   );
 }

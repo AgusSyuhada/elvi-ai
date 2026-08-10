@@ -47,7 +47,8 @@ export class DocumentController {
 
   async list(req: Request, res: Response): Promise<any> {
     try {
-      const documents = await this.listDocumentsUseCase.execute();
+      const category = req.query.category as string | undefined;
+      const documents = await this.listDocumentsUseCase.execute(category);
       return res.json({ documents });
     } catch (error: any) {
       console.error('List documents error:', error);

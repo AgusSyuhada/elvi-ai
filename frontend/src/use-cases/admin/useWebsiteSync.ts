@@ -54,15 +54,12 @@ export function useWebsiteSync() {
   };
 
   const deleteWebsite = async (url: string) => {
-    if (!confirm(`Hapus data website "${url}" dari database?`)) return;
-
     setDeletingUrl(url);
     try {
       await deleteSyncedWebsiteAPI(url);
       setSyncedWebsites(prev => prev.filter(w => w.url !== url));
     } catch (err: any) {
       console.error('Delete error:', err);
-      alert('Gagal menghapus website: ' + (err.response?.data?.error || err.message));
     } finally {
       setDeletingUrl('');
     }
