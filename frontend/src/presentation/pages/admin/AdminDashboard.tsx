@@ -1,8 +1,11 @@
-import { LayoutDashboard, Users, Database, Globe, TrendingUp, Loader2 } from 'lucide-react';
+import { LayoutDashboard, Users, Database, Globe, TrendingUp, Loader2, Menu } from 'lucide-react';
 import { useDashboardStats } from '../../../use-cases/admin/useDashboardStats';
+import { useOutletContext } from 'react-router-dom';
+import type { AdminOutletContext } from './index';
 
 export default function AdminDashboard() {
   const { stats: realStats, isLoading } = useDashboardStats();
+  const { setIsSidebarOpen } = useOutletContext<AdminOutletContext>();
 
   // Map real data to UI cards
   const stats = [
@@ -18,6 +21,12 @@ export default function AdminDashboard() {
   return (
     <div className="flex flex-col h-full bg-slate-50 w-full">
       <header className="h-[73px] px-4 md:px-6 bg-white border-b border-slate-200 flex items-center shrink-0">
+        <button 
+          onClick={() => setIsSidebarOpen(true)}
+          className="md:hidden mr-3 p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-md transition-colors"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
         <h1 className="text-lg font-bold text-slate-800 flex items-center gap-3 truncate">
           <LayoutDashboard className="w-5 h-5 text-slate-500 hidden sm:block" />
           Dashboard Admin

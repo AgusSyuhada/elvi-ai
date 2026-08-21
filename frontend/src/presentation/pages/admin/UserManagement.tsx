@@ -1,11 +1,14 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Users, Search, Edit2, X, Check, Filter, Trash2 } from 'lucide-react';
+import { Users, Search, Edit2, X, Check, Filter, Trash2, Menu } from 'lucide-react';
 import { useUserList } from '../../../use-cases/admin/useUserList';
 import ConfirmationModal from '../../components/ui/ConfirmationModal';
 import Pagination from '../../components/ui/Pagination';
+import { useOutletContext } from 'react-router-dom';
+import type { AdminOutletContext } from './index';
 
 export default function UserManagement() {
   const { users, isLoading, error, updateRole, deleteUser } = useUserList();
+  const { setIsSidebarOpen } = useOutletContext<AdminOutletContext>();
   
   const [filterRole, setFilterRole] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -86,6 +89,12 @@ export default function UserManagement() {
   return (
     <div className="flex flex-col h-full bg-white w-full">
       <header className="h-[73px] px-4 md:px-6 bg-white border-b border-slate-200 flex items-center shrink-0">
+        <button 
+          onClick={() => setIsSidebarOpen(true)}
+          className="md:hidden mr-3 p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-md transition-colors"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
         <h1 className="text-lg font-bold text-slate-800 flex items-center gap-3 truncate">
           <Users className="w-5 h-5 text-slate-500 hidden sm:block" />
           Manajemen User
@@ -96,7 +105,7 @@ export default function UserManagement() {
         <div className="w-full space-y-6">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <p className="text-slate-600">
-              Kelola peran dan akses pengguna aplikasi Elvi-ai.
+              Kelola peran dan akses pengguna aplikasi Elvi.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-3">

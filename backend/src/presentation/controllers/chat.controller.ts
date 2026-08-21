@@ -6,13 +6,19 @@ export class ChatController {
 
   async chat(req: Request, res: Response): Promise<any> {
     try {
-      const { query, history, userProfile } = req.body;
+      const { query, history, userProfile, sessionId } = req.body;
+      const attachments = req.body.attachments || (req.body.attachment ? [req.body.attachment] : []);
 
       if (!query) {
         return res.status(400).json({ error: 'Query is required' });
       }
 
-      const result = await this.generateChatResponseUseCase.execute(query, history, userProfile);
+      const result = await this.generateChatResponseUseCase.execute(
+        query, 
+        history, 
+        userProfile,
+        { sessionId, attachments }
+      );
 
       return res.json(result);
     } catch (error: any) {

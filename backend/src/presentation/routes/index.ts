@@ -4,6 +4,7 @@ import { GeminiLLMService } from '../../infrastructure/services/gemini-llm.servi
 import { DocumentParserService } from '../../infrastructure/services/document-parser.service';
 import { SupabaseStorageService } from '../../infrastructure/services/supabase-storage.service';
 import { WebScraperService } from '../../infrastructure/services/web-scraper.service';
+import { WebSearchService } from '../../infrastructure/services/web-search.service';
 import { SupabaseUserRepository } from '../../infrastructure/repositories/supabase-user.repository';
 
 import { GenerateChatResponseUseCase } from '../../use-cases/chat/generate-chat-response.use-case';
@@ -41,10 +42,11 @@ export function setupRoutes(): Router {
   const documentParser = new DocumentParserService();
   const storageService = new SupabaseStorageService();
   const scraperService = new WebScraperService();
+  const webSearchService = new WebSearchService();
   const userRepository = new SupabaseUserRepository();
 
   // Instantiate Use Cases (Application)
-  const chatUseCase = new GenerateChatResponseUseCase(documentRepository, llmService);
+  const chatUseCase = new GenerateChatResponseUseCase(documentRepository, llmService, webSearchService);
   const uploadUseCase = new UploadDocumentUseCase(documentRepository, llmService, documentParser, storageService);
   const listUseCase = new ListDocumentsUseCase(documentRepository);
   const deleteUseCase = new DeleteDocumentUseCase(documentRepository);

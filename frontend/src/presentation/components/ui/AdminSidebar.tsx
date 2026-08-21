@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, Users, GraduationCap, Upload, Link as LinkIcon, Shield, ArrowLeft, X, Menu } from 'lucide-react';
+import { LayoutDashboard, Users, Upload, Link as LinkIcon, Shield, ArrowLeft, X, Menu } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import ProfileDropdown from './ProfileDropdown';
 
@@ -15,8 +15,7 @@ export default function AdminSidebar({ isSidebarOpen, setIsSidebarOpen }: AdminS
   const links = [
     { to: '/admin', icon: LayoutDashboard, label: 'Dashboard', end: true },
     { to: '/admin/users', icon: Users, label: 'Manajemen User' },
-    { to: '/admin/tendik-siswa', icon: GraduationCap, label: 'Tendik & Siswa' },
-    { to: '/admin/upload', icon: Upload, label: 'Upload Dokumen' },
+    { to: '/admin/upload', icon: Upload, label: 'Manajemen Dokumen' },
     { to: '/admin/sync', icon: LinkIcon, label: 'Sinkronisasi Web' },
   ];
 

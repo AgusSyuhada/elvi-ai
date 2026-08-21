@@ -1,11 +1,14 @@
 import { useState, useMemo } from 'react';
-import { Link as LinkIcon, Globe, Loader2, Trash2, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Link as LinkIcon, Globe, Loader2, Trash2, CheckCircle2, AlertCircle, Menu } from 'lucide-react';
 import { useWebsiteSync } from '../../../use-cases/admin/useWebsiteSync';
 import Pagination from '../../components/ui/Pagination';
 import ConfirmationModal from '../../components/ui/ConfirmationModal';
 import BlockingOverlay from '../../components/ui/BlockingOverlay';
+import { useOutletContext } from 'react-router-dom';
+import type { AdminOutletContext } from './index';
 
 export default function SyncWebsitePage() {
+  const { setIsSidebarOpen } = useOutletContext<AdminOutletContext>();
   const {
     baseUrl,
     setBaseUrl,
@@ -34,6 +37,12 @@ export default function SyncWebsitePage() {
       <BlockingOverlay isBlocking={isSyncing} message={'Menyinkronkan website...'} />
       <div className="flex flex-col h-full bg-white w-full">
         <header className="h-[73px] px-4 md:px-6 bg-white border-b border-slate-200 flex items-center shrink-0">
+          <button 
+            onClick={() => setIsSidebarOpen(true)}
+            className="md:hidden mr-3 p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-md transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
           <h1 className="text-lg font-bold text-slate-800 flex items-center gap-3 truncate">
             <LinkIcon className="w-5 h-5 text-slate-500 hidden sm:block" />
             Sinkronisasi Website

@@ -141,6 +141,7 @@ create table if not exists public.chat_messages (
   session_id uuid references public.chat_sessions(id) on delete cascade not null,
   role text not null check (role in ('user', 'ai')),
   content text not null,
+  metadata jsonb default '{}'::jsonb,
   created_at timestamp with time zone default timezone('utc'::text, now()) not null
 );
 
@@ -163,3 +164,57 @@ create policy "Users can insert messages into their own sessions"
     where chat_sessions.id = chat_messages.session_id
     and chat_sessions.user_id = auth.uid()
   ));
+
+-- =====================================================
+-- SESSION ATTACHMENTS (RAG FOR USER UPLOADS)
+-- =====================================================
+
+-- Table for storing vectors of user uploaded files per session
+create table if not exists public.session_attachments (
+  id uuid primary key default gen_random_uuid(),
+  session_id uuid references public.chat_sessions(id) on delete cascade not null,
+  content text not null,
+  metadata jsonb default '{}'::jsonb,
+  embedding vector(768),
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+-- RLS for session_attachments
+alter table public.session_attachments enable row level security;
+
+drop policy if exists "Users can manage attachments of their own sessions" on public.session_attachments;
+create policy "Users can manage attachments of their own sessions"
+  on public.session_attachments for all
+  using ( exists (
+    select 1 from public.chat_sessions
+    where chat_sessions.id = session_attachments.session_id
+    and chat_sessions.user_id = auth.uid()
+  ));
+
+-- Function to search session attachments
+drop function if exists match_session_attachments(vector, uuid, float, int);
+create or replace function match_session_attachments (
+  query_embedding vector(768),
+  target_session_id uuid,
+  match_threshold float,
+  match_count int
+)
+returns table (
+  id text,
+  content text,
+  metadata jsonb,
+  similarity float
+)
+language sql stable
+as $$
+  select
+    session_attachments.id::text,
+    session_attachments.content,
+    session_attachments.metadata,
+    1 - (session_attachments.embedding <=> query_embedding) as similarity
+  from session_attachments
+  where session_id = target_session_id
+    and 1 - (session_attachments.embedding <=> query_embedding) > match_threshold
+  order by similarity desc
+  limit match_count;
+$$;

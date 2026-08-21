@@ -15,6 +15,7 @@ export interface ILLMService {
     query: string, 
     contextDocuments: string[], 
     history?: ChatMessage[], 
-    userProfile?: UserProfile
+    userProfile?: UserProfile,
+    webSearchContext?: string
   ): Promise<string>;
 }

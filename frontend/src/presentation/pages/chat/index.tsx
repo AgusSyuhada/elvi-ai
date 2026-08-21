@@ -4,6 +4,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { useChatSessions } from '../../../use-cases/chat/useChatSessions';
 import { useChatMessages } from '../../../use-cases/chat/useChatMessages';
 import ConfirmationModal from '../../components/ui/ConfirmationModal';
+import { Menu } from 'lucide-react';
 import ChatHistoryManagerModal from '../../components/ui/ChatHistoryManagerModal';
 import ChatSidebar from './ChatSidebar';
 import ChatArea from './ChatArea';
@@ -53,9 +54,9 @@ export default function ChatPage() {
 
   const activeSession = sessions.find(s => s.id === activeSessionId);
 
-  const handleSendMessage = (text: string) => {
+  const handleSendMessage = (text: string, files?: File[], urls?: string[]) => {
     const isFirstMessage = messages.length === 0;
-    sendMessage(text, isFirstMessage);
+    sendMessage(text, files, urls, isFirstMessage);
   };
 
   return (
@@ -75,12 +76,18 @@ export default function ChatPage() {
 
       <div className="flex-1 flex flex-col h-full relative bg-white min-w-0">
         <header className="h-[73px] px-4 bg-white border-b border-slate-200 flex items-center shadow-sm z-10 sticky top-0 flex-shrink-0">
-          <span className="font-bold text-slate-800 ml-3 truncate">{activeSession?.title || 'Obrolan Baru'}</span>
+          <button 
+            onClick={() => setIsSidebarOpen(true)}
+            className="md:hidden mr-3 p-2 -ml-2 text-slate-500 hover:bg-slate-100 rounded-md transition-colors"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <span className="font-bold text-slate-800 truncate">{activeSession?.title || 'Obrolan Baru'}</span>
         </header>
 
         <ChatArea messages={messages} isLoading={isLoading} isActiveSession={!!activeSessionId} />
         
-        <ChatInput onSendMessage={handleSendMessage} disabled={isLoading || !activeSessionId} />
+        <ChatInput onSendMessage={handleSendMessage} disabled={!!isLoading || !activeSessionId} />
       </div>
 
       <ConfirmationModal

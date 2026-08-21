@@ -52,7 +52,7 @@ export default function ChatSidebar({
             </button>
             {isSidebarOpen && (
               <h2 className="font-bold text-slate-800 text-lg flex items-center gap-2 whitespace-nowrap">
-                <Bot className="w-6 h-6 text-blue-600 flex-shrink-0" /> Elvi-ai
+                <Bot className="w-6 h-6 text-blue-600 flex-shrink-0" /> Elvi
               </h2>
             )}
           </div>

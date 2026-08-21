@@ -51,7 +51,7 @@ export class SupabaseDocumentRepository implements IDocumentRepository {
     const { error } = await supabase
       .from('educational_documents')
       .delete()
-      .contains('metadata', { source });
+      .eq('metadata->>source', source);
 
     if (error) throw error;
   }
@@ -75,5 +75,38 @@ export class SupabaseDocumentRepository implements IDocumentRepository {
 
     if (error) throw error;
     return data as Document[];
+  }
+
+  // ==========================================
+  // Session Attachments (RAG for Uploads)
+  // ==========================================
+
+  async insertSessionAttachment(sessionId: string, content: string, embedding: number[], metadata?: any): Promise<void> {
+    const { error } = await supabase
+      .from('session_attachments')
+      .insert({
+        session_id: sessionId,
+        content: content,
+        embedding: embedding,
+        metadata: metadata || {}
+      });
+
+    if (error) throw error;
+  }
+
+  async matchSessionAttachments(queryEmbedding: number[], sessionId: string, matchThreshold: number, matchCount: number): Promise<any[]> {
+    const { data, error } = await supabase.rpc('match_session_attachments', {
+      query_embedding: queryEmbedding,
+      target_session_id: sessionId,
+      match_threshold: matchThreshold,
+      match_count: matchCount
+    });
+
+    if (error) {
+      console.error('Supabase RPC error (match_session_attachments):', error);
+      throw error;
+    }
+
+    return data || [];
   }
 }

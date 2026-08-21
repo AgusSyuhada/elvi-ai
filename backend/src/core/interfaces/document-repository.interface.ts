@@ -7,4 +7,8 @@ export interface IDocumentRepository {
   deleteDocumentsBySource(source: string): Promise<void>;
   listDocumentsBySourcePrefix(prefix: string): Promise<Document[]>;
   fetchDocumentChunksBySource(source: string): Promise<Document[]>;
+  
+  // Session Attachments (RAG)
+  insertSessionAttachment(sessionId: string, content: string, embedding: number[], metadata?: any): Promise<void>;
+  matchSessionAttachments(queryEmbedding: number[], sessionId: string, matchThreshold: number, matchCount: number): Promise<any[]>;
 }
